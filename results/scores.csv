@@ -1,0 +1,4 @@
+Model,Accuracy,Macro F1,F1 positive,F1 neutral,F1 negative
+TextBlob,0.461,0.436,0.376,0.532,0.399
+Logistic regression,0.818,0.818,0.833,0.81,0.809
+FinBERT,0.714,0.717,0.728,0.685,0.737

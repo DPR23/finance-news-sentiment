@@ -1,0 +1,7 @@
+streamlit
+pandas
+plotly
+feedparser
+textblob
+scikit-learn
+pytest
