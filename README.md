@@ -2,6 +2,8 @@
 
 Labels finance headlines as positive, neutral or negative, and compares three ways of doing it.
 
+**Live demo:** https://finance-news-sentiment-6jwk.onrender.com (free hosting, so the first visit can take up to a minute)
+
 ![The app](screenshot.png)
 
 ## Result
@@ -39,6 +41,7 @@ Run the tests with `pytest`.
 | `compare.py` | Splits the labelled headlines 80/20, tests the three models, saves the scores in `results/` |
 | `models.py` | The three models |
 | `news.py` | Gets live headlines from Google News and stores them in SQLite |
+| `prepare.py` | Saves the trained model and starter headlines, so the page opens quickly |
 | `app.py` | The web page |
 
 ## Limits

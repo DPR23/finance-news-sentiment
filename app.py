@@ -1,20 +1,16 @@
 """The web page. Run it with: streamlit run app.py"""
+import shutil
+from pathlib import Path
+
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 
 import models
 import news
-from compare import RESULTS, split
 
+RESULTS = Path(__file__).parent / "results"
 COLOURS = {"positive": "#257de0", "neutral": "#b5b5b5", "negative": "#ec4647"}
-
-@st.cache_resource  # train once, then reuse
-def load_model():
-    """The model that did best in compare.py."""
-    train, _ = split()
-    return models.train_logistic(train["title"], train["label"])
-
 
 st.set_page_config(page_title="Finance News Sentiment", layout="wide")
 st.title("Finance News Sentiment")
@@ -23,18 +19,21 @@ st.write("Reads the latest headlines about a company and labels each one as posi
 live, comparison = st.tabs(["Live news", "Which model is best?"])
 
 with live:
+    if not news.DB_FILE.exists() and news.STARTER_FILE.exists():
+        shutil.copy(news.STARTER_FILE, news.DB_FILE)
     db = news.connect()
     left, right = st.columns([4, 1], vertical_alignment="bottom")
     company = left.text_input("Company", value="Infosys").strip()
     clicked = right.button("Get latest headlines", type="primary")
-    seen = st.session_state.setdefault("seen", set())  # companies already looked up in this visit
-    if company and (clicked or company not in seen):
-        seen.add(company)
+    tried = st.session_state.setdefault("tried", set())  # companies already looked up in this visit
+    is_new = company not in tried and news.saved_headlines(db, company).empty
+    if company and (clicked or is_new):
+        tried.add(company)
         try:
             with st.spinner("Reading headlines"):
                 articles = news.fetch(company)
                 if articles:
-                    news.save(db, company, articles, load_model().predict([a["title"] for a in articles]))
+                    news.save(db, company, articles, models.load_best().predict([a["title"] for a in articles]))
         except Exception as error:
             st.error(f"Could not get headlines: {error}")
 
@@ -42,6 +41,7 @@ with live:
     if saved.empty:
         st.info("No headlines saved for this company yet.")
     else:
+        st.caption(f"Newest headline shown: {saved['published'].max()}. Press the button to look for newer ones.")
         for column, label in zip(st.columns(3), models.LABELS):
             count = (saved["label"] == label).sum()
             column.metric(label.capitalize(), f"{count / len(saved):.0%}", f"{count} headlines", delta_color="off", delta_arrow="off")

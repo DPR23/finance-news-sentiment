@@ -50,3 +50,9 @@ def test_saving_twice_keeps_one_copy_and_counts_by_week(tmp_path, monkeypatch):
     counts = news.weekly_counts(db, "Infosys")
     assert counts["headlines"].tolist() == [1, 1]
     assert set(counts["week"].dt.strftime("%Y-%m-%d")) == {"2026-12-21"}  # Monday of that week
+
+
+def test_a_broken_reply_from_google_is_tried_again(monkeypatch):
+    replies = [feedparser.parse("not a feed"), feedparser.parse(FEED)]
+    monkeypatch.setattr(news.feedparser, "parse", lambda url: replies.pop(0))
+    assert len(news.fetch("Infosys")) == 1

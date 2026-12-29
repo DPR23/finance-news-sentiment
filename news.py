@@ -8,11 +8,15 @@ import feedparser
 import pandas as pd
 
 DB_FILE = Path(__file__).parent / "news.db"
+STARTER_FILE = Path(__file__).parent / "starter_news.db"  # made by prepare.py
 
 
 def fetch(company, limit=50):
     query = urllib.parse.quote(f"{company} share OR stock OR results")
-    feed = feedparser.parse(f"https://news.google.com/rss/search?q={query}&hl=en-IN&gl=IN&ceid=IN:en")
+    for _ in range(2):  # Google sometimes sends a broken reply, so try once more
+        feed = feedparser.parse(f"https://news.google.com/rss/search?q={query}&hl=en-IN&gl=IN&ceid=IN:en")
+        if feed.entries:
+            break
     if feed.get("bozo") and not feed.entries:
         raise ConnectionError(f"Google News did not answer: {feed.bozo_exception}")
     return [read_entry(entry) for entry in feed.entries[:limit]]
