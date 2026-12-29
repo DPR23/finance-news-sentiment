@@ -26,7 +26,10 @@ with live:
     db = news.connect()
     left, right = st.columns([4, 1], vertical_alignment="bottom")
     company = left.text_input("Company", value="Infosys").strip()
-    if right.button("Get latest headlines", type="primary") and company:
+    clicked = right.button("Get latest headlines", type="primary")
+    seen = st.session_state.setdefault("seen", set())  # companies already looked up in this visit
+    if company and (clicked or company not in seen):
+        seen.add(company)
         try:
             with st.spinner("Reading headlines"):
                 articles = news.fetch(company)

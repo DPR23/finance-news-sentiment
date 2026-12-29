@@ -1,7 +1,7 @@
-streamlit
-pandas
-plotly
-feedparser
-textblob
-scikit-learn
-pytest
+streamlit==1.69.0
+pandas==3.1.2
+plotly==7.3.0
+feedparser==6.0.14
+textblob==0.20.1
+scikit-learn==1.10.0
+pytest==9.2.0
