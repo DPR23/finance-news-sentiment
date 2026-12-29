@@ -72,3 +72,6 @@ with comparison:
         st.dataframe(wrong[["title", "label", best]].head(20), width="stretch", hide_index=True)
     else:
         st.info("Run `python compare.py` first.")
+
+# The page is already visible, so load the model now. Then the first new lookup does not have to wait for it.
+models.load_best()
